@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>页面不存在 · 博客模板文档</title>
+    <meta name="description" content="你访问的页面不存在。" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/docs.css" />
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem('docs-theme');
+          if (stored === 'dark' || stored === 'light')
+            document.documentElement.dataset.theme = stored;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="./index.html">
+          <span class="brand__mark">B</span>
+          <span class="brand__text">博客模板<small>Astro 7</small></span>
+        </a>
+        <nav class="nav" aria-label="文档导航">
+          <p class="nav__group">开始</p>
+          <a href="./index.html">概览</a>
+          <a href="./quick-start.html">快速开始</a>
+          <p class="nav__group">使用</p>
+          <a href="./configuration.html">站点配置</a>
+          <a href="./writing.html">写作指南</a>
+          <p class="nav__group">定制</p>
+          <a href="./theme.html">主题与样式</a>
+          <a href="./deploy.html">构建与部署</a>
+          <p class="nav__group">其他</p>
+          <a href="./faq.html">常见问题</a>
+        </nav>
+        <div class="sidebar__foot">
+          基于 <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a> 构建<br />
+          文档可独立部署
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <button class="icon-btn menu-btn" data-menu aria-label="打开目录">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <span class="topbar__title">使用文档</span>
+          <div class="topbar__actions">
+            <button class="icon-btn theme-btn" data-theme-toggle aria-label="切换深浅色模式">
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="content-wrap">
+          <article class="content">
+            <p class="eyebrow">404</p>
+            <h1>这个页面不存在</h1>
+            <p class="lede">
+              链接可能已经失效，或者地址拼错了。文档一共只有七页，从左侧目录挑一个，或者回到概览重新开始。
+            </p>
+            <p><a href="./index.html">← 返回概览</a></p>
+          </article>
+
+          <nav class="toc" data-toc aria-label="本页目录">
+            <p class="toc__label">本页内容</p>
+          </nav>
+        </div>
+
+        <footer class="doc-footer">
+          <div class="doc-footer__inner">
+            <span>博客模板 · 使用文档</span>
+            <span>Astro 7 · 零依赖静态站点</span>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <div class="backdrop" data-backdrop></div>
+    <script src="./assets/docs.js" defer></script>
+  </body>
+</html>

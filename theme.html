@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>主题与样式 · 博客模板文档</title>
+    <meta name="description" content="颜色变量、字体、版心宽度、深色模式实现方式，以及如何加自定义样式。" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/docs.css" />
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem('docs-theme');
+          if (stored === 'dark' || stored === 'light')
+            document.documentElement.dataset.theme = stored;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="./index.html">
+          <span class="brand__mark">B</span>
+          <span class="brand__text">博客模板<small>Astro 7</small></span>
+        </a>
+        <nav class="nav" aria-label="文档导航">
+          <p class="nav__group">开始</p>
+          <a href="./index.html">概览</a>
+          <a href="./quick-start.html">快速开始</a>
+          <p class="nav__group">使用</p>
+          <a href="./configuration.html">站点配置</a>
+          <a href="./writing.html">写作指南</a>
+          <p class="nav__group">定制</p>
+          <a href="./theme.html">主题与样式</a>
+          <a href="./deploy.html">构建与部署</a>
+          <p class="nav__group">其他</p>
+          <a href="./faq.html">常见问题</a>
+        </nav>
+        <div class="sidebar__foot">
+          基于 <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a> 构建<br />
+          文档可独立部署
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <button class="icon-btn menu-btn" data-menu aria-label="打开目录">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <span class="topbar__title">使用文档</span>
+          <div class="topbar__actions">
+            <button class="icon-btn theme-btn" data-theme-toggle aria-label="切换深浅色模式">
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="content-wrap">
+          <article class="content">
+            <p class="eyebrow">文档 / 定制</p>
+            <h1>主题与样式</h1>
+            <p class="lede">
+              全站样式在 <code>src/styles/global.css</code> 一个文件里，只有黑白灰。
+              所有颜色都收在 CSS 变量里，换配色只需要改变量，不用翻组件。
+            </p>
+
+            <h2>颜色变量</h2>
+            <p>
+              浅色定义在 <code>:root</code>，深色定义在 <code>:root[data-theme='dark']</code>，
+              两套变量名完全对应：
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>变量</th>
+                  <th>浅色</th>
+                  <th>深色</th>
+                  <th>用在哪</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>--bg</code></td>
+                  <td>#ffffff</td>
+                  <td>#0a0a0a</td>
+                  <td>页面底色</td>
+                </tr>
+                <tr>
+                  <td><code>--fg</code></td>
+                  <td>#111111</td>
+                  <td>#ededed</td>
+                  <td>正文标题、强调色</td>
+                </tr>
+                <tr>
+                  <td><code>--fg-soft</code></td>
+                  <td>#2f2f2f</td>
+                  <td>#c8c8c8</td>
+                  <td>文章正文</td>
+                </tr>
+                <tr>
+                  <td><code>--muted</code></td>
+                  <td>#757575</td>
+                  <td>#868686</td>
+                  <td>日期、次要说明</td>
+                </tr>
+                <tr>
+                  <td><code>--line</code></td>
+                  <td>#e9e9e9</td>
+                  <td>#242424</td>
+                  <td>分割线、边框</td>
+                </tr>
+                <tr>
+                  <td><code>--line-strong</code></td>
+                  <td>#d4d4d4</td>
+                  <td>#3a3a3a</td>
+                  <td>下划线、可见边框</td>
+                </tr>
+                <tr>
+                  <td><code>--code-bg</code></td>
+                  <td>#f6f6f6</td>
+                  <td>#151515</td>
+                  <td>行内代码与代码块底色</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              想换配色（比如把主色换成深蓝），改 <code>--fg</code> 一处就会带动标题、链接悬停、
+              选中文字背景等所有强调位置。
+            </p>
+            <div class="warn">
+              <span class="note__label">注意</span>
+              <p>
+                改配色后记得两套都改。只改 <code>:root</code> 会让深色模式里的元素对比度失控。
+              </p>
+            </div>
+
+            <h2>字体与版心</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>变量</th>
+                  <th>默认值</th>
+                  <th>用在哪</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>--font-sans</code></td>
+                  <td>系统无衬线字体栈</td>
+                  <td>正文、导航</td>
+                </tr>
+                <tr>
+                  <td><code>--font-serif</code></td>
+                  <td>宋体 / 思源宋体 / Georgia</td>
+                  <td>品牌名、页面标题、文章标题</td>
+                </tr>
+                <tr>
+                  <td><code>--font-mono</code></td>
+                  <td>SF Mono / Menlo / Consolas</td>
+                  <td>日期、年份、代码、页脚</td>
+                </tr>
+                <tr>
+                  <td><code>--wrap</code></td>
+                  <td><code>44rem</code></td>
+                  <td>内容最大宽度</td>
+                </tr>
+                <tr>
+                  <td><code>--pad</code></td>
+                  <td><code>1.5rem</code></td>
+                  <td>左右留白（移动端自动变 1.25rem）</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              想更宽或更窄，只改 <code>--wrap</code>：<code>52rem</code> 更舒展，
+              <code>38rem</code> 更接近纯文本阅读。
+            </p>
+
+            <h2>深色模式</h2>
+            <p>主题存在 <code>&lt;html data-theme="light|dark"&gt;</code> 上，逻辑分三段：</p>
+            <ol>
+              <li>
+                <strong>首帧前定色</strong>：<code>BaseLayout.astro</code> 里有一段内联脚本，在样式渲染前读取
+                <code>localStorage.theme</code>，没有就跟随系统。这样不会出现「先白闪一下再变黑」。
+              </li>
+              <li>
+                <strong>手动切换</strong>：<code>Header.astro</code> 的按钮改写 <code>data-theme</code> 并写入
+                <code>localStorage</code>。
+              </li>
+              <li>
+                <strong>跟随系统</strong>：用户没手动选过时，监听 <code>prefers-color-scheme</code> 变化实时切换。
+              </li>
+            </ol>
+            <p>
+              <code>localStorage</code> 的键名是 <code>theme</code>。想在默认情况下强制深色，
+              把内联脚本里的 <code>prefersDark</code> 判断改成 <code>true</code> 即可。
+            </p>
+
+            <h2>代码高亮</h2>
+            <p>
+              代码块由 shiki 在构建时高亮，同时输出浅色和深色两套颜色：浅色写在内联样式里，
+              深色放在 <code>--shiki-dark</code> 变量里，切换主题时用 CSS 覆盖：
+            </p>
+            <div class="code-block">
+              <pre><code>:root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark) !important;
+}</code></pre>
+            </div>
+            <p>
+              想换配色方案，改 <code>astro.config.mjs</code> 的 <code>markdown.shikiConfig.themes</code>，
+              可选值见 shiki 主题列表。
+            </p>
+
+            <h2>加自定义样式</h2>
+            <p>两种做法，按改动量选：</p>
+            <ul>
+              <li>
+                <strong>小改动</strong>：直接写在 <code>global.css</code> 末尾，注意用变量而不是硬编码颜色。
+              </li>
+              <li>
+                <strong>独立维护</strong>：新建 <code>src/styles/custom.css</code>，在
+                <code>BaseLayout.astro</code> 里紧跟 <code>import '../styles/global.css'</code>
+                加一行 <code>import '../styles/custom.css'</code>。
+              </li>
+            </ul>
+
+            <h2>图标</h2>
+            <p>
+              社交图标集中在 <code>src/lib/icons.ts</code>，分实心（品牌标志）和线条两组，
+              由 <code>Icon.astro</code> 统一渲染成 24×24 的 SVG。新增方式见
+              <a href="./configuration.html">站点配置</a>。
+            </p>
+
+            <h2>无障碍与动效</h2>
+            <ul>
+              <li>所有可聚焦元素有 <code>:focus-visible</code> 描边，键盘可用。</li>
+              <li>页面顶部有「跳到正文」的跳转链接，平时移出屏幕，聚焦时出现。</li>
+              <li>系统开启「减少动态效果」时，全部过渡与平滑滚动会被关掉。</li>
+            </ul>
+
+            <nav class="doc-nav">
+              <a href="./writing.html">
+                <span class="doc-nav__label">上一篇</span>
+                <span class="doc-nav__title">← 写作指南</span>
+              </a>
+              <a href="./deploy.html">
+                <span class="doc-nav__label">下一篇</span>
+                <span class="doc-nav__title">构建与部署 →</span>
+              </a>
+            </nav>
+          </article>
+
+          <nav class="toc" data-toc aria-label="本页目录">
+            <p class="toc__label">本页内容</p>
+          </nav>
+        </div>
+
+        <footer class="doc-footer">
+          <div class="doc-footer__inner">
+            <span>博客模板 · 使用文档</span>
+            <span>Astro 7 · 零依赖静态站点</span>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <div class="backdrop" data-backdrop></div>
+    <script src="./assets/docs.js" defer></script>
+  </body>
+</html>

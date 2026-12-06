@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>写作指南 · 博客模板文档</title>
+    <meta name="description" content="文章 frontmatter 字段、文件名与 URL、分类、草稿、图片与代码块写法。" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/docs.css" />
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem('docs-theme');
+          if (stored === 'dark' || stored === 'light')
+            document.documentElement.dataset.theme = stored;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="./index.html">
+          <span class="brand__mark">B</span>
+          <span class="brand__text">博客模板<small>Astro 7</small></span>
+        </a>
+        <nav class="nav" aria-label="文档导航">
+          <p class="nav__group">开始</p>
+          <a href="./index.html">概览</a>
+          <a href="./quick-start.html">快速开始</a>
+          <p class="nav__group">使用</p>
+          <a href="./configuration.html">站点配置</a>
+          <a href="./writing.html">写作指南</a>
+          <p class="nav__group">定制</p>
+          <a href="./theme.html">主题与样式</a>
+          <a href="./deploy.html">构建与部署</a>
+          <p class="nav__group">其他</p>
+          <a href="./faq.html">常见问题</a>
+        </nav>
+        <div class="sidebar__foot">
+          基于 <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a> 构建<br />
+          文档可独立部署
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <button class="icon-btn menu-btn" data-menu aria-label="打开目录">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <span class="topbar__title">使用文档</span>
+          <div class="topbar__actions">
+            <button class="icon-btn theme-btn" data-theme-toggle aria-label="切换深浅色模式">
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="content-wrap">
+          <article class="content">
+            <p class="eyebrow">文档 / 使用</p>
+            <h1>写作指南</h1>
+            <p class="lede">
+              文章就是 <code>src/content/blog/</code> 下的 Markdown 文件，frontmatter 里写元信息，
+              正文用标准 Markdown。没有后台，也没有数据库。
+            </p>
+
+            <h2>文章格式</h2>
+            <div class="code-block">
+              <pre><code>---
+title: 近期动态 / 新游开发进度、后期规划
+description: 这一篇，想聊聊近期的动态，以及从现在开始往后的计划。
+pubDate: 2026-11-23
+category: 近期动态
+draft: false
+---
+
+正文从这里开始。
+
+## 小标题
+
+段落……</code></pre>
+            </div>
+
+            <h3>frontmatter 字段</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>字段</th>
+                  <th>必填</th>
+                  <th>说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>title</code></td>
+                  <td>是</td>
+                  <td>文章标题，显示在列表、文章页和 RSS</td>
+                </tr>
+                <tr>
+                  <td><code>description</code></td>
+                  <td>否</td>
+                  <td>摘要，用于 RSS 与搜索描述；默认空字符串</td>
+                </tr>
+                <tr>
+                  <td><code>pubDate</code></td>
+                  <td>是</td>
+                  <td>发布日期，写成 <code>2026-11-23</code> 即可，决定列表排序</td>
+                </tr>
+                <tr>
+                  <td><code>category</code></td>
+                  <td>是</td>
+                  <td>分类名，写中文即可；路径映射在 <code>site.config.ts</code></td>
+                </tr>
+                <tr>
+                  <td><code>draft</code></td>
+                  <td>否</td>
+                  <td>为 <code>true</code> 时不参与构建，默认 <code>false</code></td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              字段规则定义在 <code>src/content.config.ts</code>，用的是 zod。想加字段（比如
+              <code>tags</code>、<code>updated</code>）就在这里加一行校验，然后到页面里取用。
+            </p>
+
+            <h2>文件名与地址</h2>
+            <p>文件名决定 URL，去掉扩展名就是 slug：</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>文件</th>
+                  <th>访问地址</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>hello-world.md</code></td>
+                  <td><code>/blog/hello-world/</code></td>
+                </tr>
+                <tr>
+                  <td><code>2026/reading-notes.md</code></td>
+                  <td><code>/blog/2026/reading-notes/</code></td>
+                </tr>
+                <tr>
+                  <td><code>近期动态.md</code></td>
+                  <td><code>/blog/近期动态/</code>（会被 URL 编码）</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="tip">
+              <span class="note__label">建议</span>
+              <p>
+                文件名用英文、数字和连字符，避免中文和空格。中文文件名能用，但分享出去的链接会变成一长串
+                <code>%E8%BF%91%E6%9C%9F...</code>，不好看也不好记。
+              </p>
+            </div>
+
+            <h2>排序与年份分组</h2>
+            <ul>
+              <li>首页按 <code>pubDate</code> <strong>从新到旧</strong>排列。</li>
+              <li>列表自动按年份分段，年份用等宽小字标在上方。</li>
+              <li>日期显示格式固定为 <code>2026.11.18</code>，由 <code>formatDate()</code> 生成。</li>
+            </ul>
+            <p>
+              想改成「2026-11-18」或「11 月 18 日」，改
+              <code>src/lib/site.ts</code> 里的 <code>formatDate</code> 函数即可，全站列表会一起变。
+            </p>
+
+            <h2>分类</h2>
+            <p>
+              在 frontmatter 里写 <code>category: 技术</code>，分类页就会自动出现「技术」并生成
+              <code>/categories/技术/</code>（若在配置里登记过 slug，则是
+              <code>/categories/tech/</code>）。
+            </p>
+            <p>
+              不需要提前声明分类，也不需要维护分类列表——分类索引是构建时扫描所有文章统计出来的。
+              想控制顺序和英文路径，去 <a href="./configuration.html">站点配置</a> 的
+              <code>categories</code> 里加一行。
+            </p>
+
+            <h2>草稿</h2>
+            <p>
+              frontmatter 里加 <code>draft: true</code>，这篇文章就不会出现在首页、分类页和 RSS 里，
+              访问它的地址会 404。构建时也不会为它生成页面，适合写一半的内容。
+            </p>
+
+            <h2>Markdown 支持</h2>
+            <p>标准 Markdown 全部可用，另外：</p>
+            <ul>
+              <li><strong>代码块</strong>：用 shiki 高亮，浅色主题 <code>github-light</code>，深色 <code>github-dark</code>，切换主题时自动换色。</li>
+              <li><strong>表格</strong>：标准表格语法，会自动加分隔线样式。</li>
+              <li><strong>引用</strong>：左侧细竖线 + 灰色文字。</li>
+              <li><strong>行内代码</strong>：浅灰底、等宽字体。</li>
+            </ul>
+
+            <h3>代码块</h3>
+            <p>在三个反引号后面写语言名即可：</p>
+            <div class="code-block">
+              <pre><code>```js
+const hello = 'world';
+```</code></pre>
+            </div>
+
+            <h3>图片</h3>
+            <p>
+              推荐把图片放在 <code>public/</code> 下，用绝对路径引用。构建时原样复制，不需要额外配置：
+            </p>
+            <div class="code-block">
+              <pre><code>![截图](/images/screenshot.png)</code></pre>
+            </div>
+            <p>
+              文件放在 <code>public/images/screenshot.png</code> 就能被访问到。注意
+              <code>public/</code> 里的文件<strong>不经过</strong> Astro 的图片优化，建议上传前自己压缩。
+            </p>
+            <p>
+              正文里的图片会自动居中、限制最大宽度，不需要写样式。
+            </p>
+
+            <h2>写完检查</h2>
+            <div class="code-block">
+              <pre><code>npm run check    # 校验 frontmatter 与类型
+npm run build    # 确认能正常构建</code></pre>
+            </div>
+            <p>
+              最常见的报错是 frontmatter 少字段（<code>title</code>、<code>pubDate</code>、
+              <code>category</code> 必填），报错信息会直接指出文件名和缺失字段。
+            </p>
+
+            <nav class="doc-nav">
+              <a href="./configuration.html">
+                <span class="doc-nav__label">上一篇</span>
+                <span class="doc-nav__title">← 站点配置</span>
+              </a>
+              <a href="./theme.html">
+                <span class="doc-nav__label">下一篇</span>
+                <span class="doc-nav__title">主题与样式 →</span>
+              </a>
+            </nav>
+          </article>
+
+          <nav class="toc" data-toc aria-label="本页目录">
+            <p class="toc__label">本页内容</p>
+          </nav>
+        </div>
+
+        <footer class="doc-footer">
+          <div class="doc-footer__inner">
+            <span>博客模板 · 使用文档</span>
+            <span>Astro 7 · 零依赖静态站点</span>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <div class="backdrop" data-backdrop></div>
+    <script src="./assets/docs.js" defer></script>
+  </body>
+</html>

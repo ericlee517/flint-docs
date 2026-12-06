@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>站点配置 · 博客模板文档</title>
+    <meta name="description" content="site.config.ts 每个字段的含义与写法：标题、标语、作者、导航、社交链接、分类、协议、分页。" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/docs.css" />
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem('docs-theme');
+          if (stored === 'dark' || stored === 'light')
+            document.documentElement.dataset.theme = stored;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="./index.html">
+          <span class="brand__mark">B</span>
+          <span class="brand__text">博客模板<small>Astro 7</small></span>
+        </a>
+        <nav class="nav" aria-label="文档导航">
+          <p class="nav__group">开始</p>
+          <a href="./index.html">概览</a>
+          <a href="./quick-start.html">快速开始</a>
+          <p class="nav__group">使用</p>
+          <a href="./configuration.html">站点配置</a>
+          <a href="./writing.html">写作指南</a>
+          <p class="nav__group">定制</p>
+          <a href="./theme.html">主题与样式</a>
+          <a href="./deploy.html">构建与部署</a>
+          <p class="nav__group">其他</p>
+          <a href="./faq.html">常见问题</a>
+        </nav>
+        <div class="sidebar__foot">
+          基于 <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a> 构建<br />
+          文档可独立部署
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <button class="icon-btn menu-btn" data-menu aria-label="打开目录">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <span class="topbar__title">使用文档</span>
+          <div class="topbar__actions">
+            <button class="icon-btn theme-btn" data-theme-toggle aria-label="切换深浅色模式">
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="content-wrap">
+          <article class="content">
+            <p class="eyebrow">文档 / 使用</p>
+            <h1>站点配置</h1>
+            <p class="lede">
+              全站可配置项都在 <code>src/site.config.ts</code> 一个文件里。页面组件只读取配置，不写死任何个人信息，
+              所以你不需要翻组件源码。
+            </p>
+
+            <h2>字段总览</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>字段</th>
+                  <th>类型</th>
+                  <th>作用</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>title</code></td>
+                  <td>string</td>
+                  <td>站点名。顶部品牌、标题后缀、RSS 频道名</td>
+                </tr>
+                <tr>
+                  <td><code>tagline</code></td>
+                  <td>string</td>
+                  <td>标语。只用于首页标题：<code>标题 - 标语</code></td>
+                </tr>
+                <tr>
+                  <td><code>description</code></td>
+                  <td>string</td>
+                  <td>站点描述。meta description 与 RSS 描述</td>
+                </tr>
+                <tr>
+                  <td><code>author</code></td>
+                  <td>string</td>
+                  <td>作者名。版权、结构化数据、RSS 作者</td>
+                </tr>
+                <tr>
+                  <td><code>bio</code></td>
+                  <td>string</td>
+                  <td>首页大标题下的一句话简介</td>
+                </tr>
+                <tr>
+                  <td><code>footerNote</code></td>
+                  <td>string</td>
+                  <td>页脚作者名下面的小字</td>
+                </tr>
+                <tr>
+                  <td><code>locale</code></td>
+                  <td>string</td>
+                  <td>HTML lang 与 RSS language，如 <code>zh-CN</code></td>
+                </tr>
+                <tr>
+                  <td><code>nav</code></td>
+                  <td>NavItem[]</td>
+                  <td>顶部导航，页脚链接复用同一份</td>
+                </tr>
+                <tr>
+                  <td><code>social</code></td>
+                  <td>SocialLink[]</td>
+                  <td>首页简介下方的图标链接</td>
+                </tr>
+                <tr>
+                  <td><code>categories</code></td>
+                  <td>CategoryItem[]</td>
+                  <td>分类名与英文路径的映射</td>
+                </tr>
+                <tr>
+                  <td><code>license</code></td>
+                  <td>对象或 null</td>
+                  <td>页脚版权协议链接</td>
+                </tr>
+                <tr>
+                  <td><code>postsPerPage</code></td>
+                  <td>number</td>
+                  <td>每页文章数，<code>0</code> 表示不分页</td>
+                </tr>
+                <tr>
+                  <td><code>credit</code></td>
+                  <td>string</td>
+                  <td>页脚右下角小字，留空则不显示</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h2>站点基本信息</h2>
+            <div class="code-block">
+              <pre><code>export const siteConfig: SiteConfig = {
+  title: '李野树',                    // 顶部品牌、标题后缀
+  tagline: '我坚信未来还有无限可能',   // 只进首页标题
+  description: '李野树的个人博客：关于设计、技术与日常的笔记。',
+  author: '李野树',
+  bio: '关于设计、技术与日常的笔记。',
+  footerNote: '创作没有边界',
+  locale: 'zh-CN',
+};</code></pre>
+            </div>
+            <p>标题的拼接规则是固定的：</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>页面</th>
+                  <th>生成的 title</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>首页</td>
+                  <td><code>李野树 - 我坚信未来还有无限可能</code></td>
+                </tr>
+                <tr>
+                  <td>文章 / 分类 / 404</td>
+                  <td><code>页面标题 - 李野树</code></td>
+                </tr>
+                <tr>
+                  <td>第 2 页起</td>
+                  <td><code>第 2 页 - 李野树</code></td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              想换分隔符，改 <code>src/layouts/BaseLayout.astro</code> 里 <code>fullTitle</code> 那一行即可。
+            </p>
+
+            <h2>导航</h2>
+            <div class="code-block">
+              <pre><code>nav: [
+  { label: '文章', href: '/' },
+  { label: '分类', href: '/categories/' },
+  { label: 'RSS', href: '/rss.xml', blank: true },  // blank: true 新标签页
+],</code></pre>
+            </div>
+            <p>
+              数组顺序就是显示顺序。加一项「关于」只需要再加一行
+              <code>{ label: '关于', href: '/about/' }</code>，但对应的页面要自己建（见
+              <a href="./faq.html">常见问题</a>里的「怎么加一个关于页」）。
+            </p>
+            <p>
+              「文章」这一项的当前页高亮同时覆盖首页、分页页和所有文章页，逻辑在
+              <code>Header.astro</code> 的 <code>isActive</code> 里。
+            </p>
+
+            <h2>社交链接</h2>
+            <p>首页简介下方那排图标，由 <code>social</code> 数组驱动：</p>
+            <div class="code-block">
+              <pre><code>social: [
+  { label: 'Email', href: 'mailto:you@example.com', icon: 'email' },
+  { label: 'GitHub', href: 'https://github.com/you', icon: 'github' },
+  { label: 'Gitee', href: 'https://gitee.com/you', icon: 'gitee' },
+],</code></pre>
+            </div>
+            <ul>
+              <li><code>label</code> 是无障碍标签，同时作为鼠标悬停提示。</li>
+              <li>默认新标签页打开；<code>mailto:</code> 浏览器会自动忽略，直接唤起邮件客户端。</li>
+              <li>不想要这一行，把数组留空 <code>[]</code> 即可，整块不会渲染。</li>
+            </ul>
+
+            <h3>可用图标</h3>
+            <p>内置这些，直接用名字引用：</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>icon</th>
+                  <th>说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>email</code></td><td>信封（线条）</td></tr>
+                <tr><td><code>github</code></td><td>GitHub</td></tr>
+                <tr><td><code>gitee</code></td><td>Gitee</td></tr>
+                <tr><td><code>x</code></td><td>X / Twitter</td></tr>
+                <tr><td><code>rss</code></td><td>RSS</td></tr>
+                <tr><td><code>zhihu</code></td><td>知乎</td></tr>
+                <tr><td><code>bilibili</code></td><td>哔哩哔哩</td></tr>
+                <tr><td><code>mastodon</code></td><td>Mastodon</td></tr>
+                <tr><td><code>link</code></td><td>通用链接（线条）</td></tr>
+              </tbody>
+            </table>
+
+            <h3>新增一个图标</h3>
+            <p>
+              图标定义在 <code>src/lib/icons.ts</code>。实心品牌图标加进 <code>SOLID_ICONS</code>，
+              线条图标加进 <code>STROKE_ICONS</code>（值是完整的 SVG 子元素字符串，24×24 视口）：
+            </p>
+            <div class="code-block">
+              <pre><code>// 实心：一条或多条 path 的 d 属性
+export const SOLID_ICONS = {
+  // ...
+  telegram: ['M11.944 0A12 12 0 0 0 0 12 ...'],
+};
+
+// 线条：直接写 SVG 内部元素
+export const STROKE_ICONS = {
+  // ...
+  phone: '&lt;path d="M4 4h5l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v5a1 1 0 0 1-1 1A18 18 0 0 1 3 5a1 1 0 0 1 1-1z"&gt;&lt;/path&gt;',
+};</code></pre>
+            </div>
+            <p>
+              加完后在 <code>site.config.ts</code> 里用 <code>icon: 'telegram'</code> 引用即可。
+              记得同步更新 <code>IconName</code> 类型，否则 TypeScript 会报错。
+            </p>
+
+            <h2>分类</h2>
+            <p>
+              这里只做一件事：把文章里的中文分类名映射成干净的英文路径。
+            </p>
+            <div class="code-block">
+              <pre><code>categories: [
+  { name: '近期动态', slug: 'news' },   // /categories/news/
+  { name: '随笔', slug: 'essays' },     // /categories/essays/
+  { name: '技术', slug: 'tech' },
+],</code></pre>
+            </div>
+            <ul>
+              <li>数组顺序 = 分类页上的排列顺序。</li>
+              <li>没登记的分类<strong>不会消失</strong>，会自动追加，路径直接用中文名。</li>
+              <li>分类列表只统计真实存在的分类，数量为 0 的不会显示。</li>
+            </ul>
+            <div class="tip">
+              <span class="note__label">提示</span>
+              <p>
+                分类不需要预先在别处声明。你在文章 frontmatter 里写 <code>category: 游戏</code>，
+                分类页就会自动多出「游戏」并生成对应页面。
+              </p>
+            </div>
+
+            <h2>版权与页脚</h2>
+            <div class="code-block">
+              <pre><code>license: {
+  label: 'CC BY-NC-ND 4.0',
+  href: 'https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans',
+},
+credit: 'Made With 💗',</code></pre>
+            </div>
+            <p>
+              <code>license</code> 设为 <code>null</code> 时，页脚只显示「© 年份 作者」；
+              <code>credit</code> 设为空字符串则不显示右下角小字。
+            </p>
+            <p>页脚左侧的作者名和简介分别来自 <code>author</code> 与 <code>footerNote</code>。</p>
+
+            <h2>每页文章数</h2>
+            <div class="code-block">
+              <pre><code>postsPerPage: 0,   // 0 = 不分页，一页展示全部文章
+postsPerPage: 8,   // 每页 8 篇，自动生成 /2/、/3/ ...</code></pre>
+            </div>
+            <p>
+              大于 0 时，首页底部会出现「← 上一页 · 1 / 3 · 下一页 →」的分页条，
+              同时页面 <code>&lt;head&gt;</code> 里会输出 <code>rel="prev"</code> /
+              <code>rel="next"</code> 供搜索引擎识别。
+            </p>
+            <p>
+              分页是构建时静态生成的：改成 8 之后重新 <code>npm run build</code>，<code>dist/2/</code>
+              这些目录才会出现。
+            </p>
+
+            <h2>改完之后</h2>
+            <p>配置会影响这些位置，可以对照检查有没有漏改：</p>
+            <ul>
+              <li>浏览器标签标题、社交分享卡片（Open Graph）</li>
+              <li>顶部品牌与导航、页脚署名与链接</li>
+              <li>首页简介与图标行</li>
+              <li>分类页顺序与分类地址</li>
+              <li>RSS 频道名、描述、语言、版权</li>
+              <li>文章结构化数据里的作者</li>
+            </ul>
+
+            <nav class="doc-nav">
+              <a href="./quick-start.html">
+                <span class="doc-nav__label">上一篇</span>
+                <span class="doc-nav__title">← 快速开始</span>
+              </a>
+              <a href="./writing.html">
+                <span class="doc-nav__label">下一篇</span>
+                <span class="doc-nav__title">写作指南 →</span>
+              </a>
+            </nav>
+          </article>
+
+          <nav class="toc" data-toc aria-label="本页目录">
+            <p class="toc__label">本页内容</p>
+          </nav>
+        </div>
+
+        <footer class="doc-footer">
+          <div class="doc-footer__inner">
+            <span>博客模板 · 使用文档</span>
+            <span>Astro 7 · 零依赖静态站点</span>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <div class="backdrop" data-backdrop></div>
+    <script src="./assets/docs.js" defer></script>
+  </body>
+</html>

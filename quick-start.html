@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>快速开始 · 博客模板文档</title>
+    <meta name="description" content="从安装依赖到本地预览，五分钟把博客模板跑起来。" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/docs.css" />
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem('docs-theme');
+          if (stored === 'dark' || stored === 'light')
+            document.documentElement.dataset.theme = stored;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="./index.html">
+          <span class="brand__mark">B</span>
+          <span class="brand__text">博客模板<small>Astro 7</small></span>
+        </a>
+        <nav class="nav" aria-label="文档导航">
+          <p class="nav__group">开始</p>
+          <a href="./index.html">概览</a>
+          <a href="./quick-start.html">快速开始</a>
+          <p class="nav__group">使用</p>
+          <a href="./configuration.html">站点配置</a>
+          <a href="./writing.html">写作指南</a>
+          <p class="nav__group">定制</p>
+          <a href="./theme.html">主题与样式</a>
+          <a href="./deploy.html">构建与部署</a>
+          <p class="nav__group">其他</p>
+          <a href="./faq.html">常见问题</a>
+        </nav>
+        <div class="sidebar__foot">
+          基于 <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a> 构建<br />
+          文档可独立部署
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <button class="icon-btn menu-btn" data-menu aria-label="打开目录">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <span class="topbar__title">使用文档</span>
+          <div class="topbar__actions">
+            <button class="icon-btn theme-btn" data-theme-toggle aria-label="切换深浅色模式">
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="content-wrap">
+          <article class="content">
+            <p class="eyebrow">文档 / 开始</p>
+            <h1>快速开始</h1>
+            <p class="lede">
+              从拿到模板到本地看到自己的博客，大概五分钟。全部操作都在命令行里完成，不需要装任何编辑器插件。
+            </p>
+
+            <h2>1. 安装依赖</h2>
+            <p>在项目根目录执行：</p>
+            <div class="code-block">
+              <pre><code>npm install</code></pre>
+            </div>
+
+            <div class="warn">
+              <span class="note__label">注意</span>
+              <p>
+                Astro 7 要求 Node.js <strong>22.23.4 或更高</strong>。如果版本不够，<code>npm run dev</code>
+                会直接打印 <code>Node.js vX is not supported by Astro!</code> 并退出。先用
+                <code>node -v</code> 确认一下版本。
+              </p>
+            </div>
+
+            <h2>2. 启动开发服务器</h2>
+            <div class="code-block">
+              <pre><code>npm run dev</code></pre>
+            </div>
+            <p>
+              终端会打印 <code>http://localhost:4321/</code>。打开就能看到首页，改文件会自动刷新，不用重启。
+            </p>
+
+            <h2>3. 改成你自己的信息</h2>
+            <p>
+              打开 <code>src/site.config.ts</code>，这是整个模板<strong>唯一需要改</strong>的文件。最小改动是这五项：
+            </p>
+            <div class="code-block">
+              <pre><code>export const siteConfig: SiteConfig = {
+  title: '你的名字',
+  tagline: '一句话标语',
+  description: '你的个人博客：关于……的笔记。',
+  author: '你的名字',
+  bio: '首页大标题下面的一句话简介。',
+  // 其余字段可以暂时不动
+};</code></pre>
+            </div>
+            <p>
+              保存后页面会立刻更新：顶部品牌、浏览器标签、页脚署名、RSS 频道名会同时变化。字段的完整说明见
+              <a href="./configuration.html">站点配置</a>。
+            </p>
+
+            <h2>4. 设置域名</h2>
+            <p>打开 <code>astro.config.mjs</code>，把 <code>site</code> 换成你的域名：</p>
+            <div class="code-block">
+              <pre><code>export default defineConfig({
+  site: 'https://your-domain.com',
+  trailingSlash: 'always',
+  integrations: [sitemap()],
+});</code></pre>
+            </div>
+            <p>
+              RSS、sitemap、<code>robots.txt</code> 和页面的 canonical 链接都从这个值推导。本地开发不改也没问题，
+              但部署前一定要改，否则搜索引擎拿到的是别人的地址。
+            </p>
+
+            <h2>5. 写第一篇文章</h2>
+            <p>
+              在 <code>src/content/blog/</code> 下新建一个 <code>.md</code> 文件，文件名就是 URL 的一部分：
+            </p>
+            <div class="code-block">
+              <pre><code>---
+title: 我的第一篇文章
+description: 一句话摘要，会出现在 RSS 和搜索描述里。
+pubDate: 2026-12-01
+category: 随笔
+---
+
+正文从这里开始。</code></pre>
+            </div>
+            <p>
+              保存后访问 <code>/blog/hello-world/</code>（对应文件名 <code>hello-world.md</code>）即可看到文章。
+              更多字段和技巧见 <a href="./writing.html">写作指南</a>。
+            </p>
+
+            <h2>6. 构建</h2>
+            <div class="code-block">
+              <pre><code>npm run build     # 产物在 dist/
+npm run preview   # 本地预览构建结果</code></pre>
+            </div>
+            <p>
+              <code>dist/</code> 里是纯静态文件，丢给任意静态托管就能上线。具体步骤见
+              <a href="./deploy.html">构建与部署</a>。
+            </p>
+
+            <div class="tip">
+              <span class="note__label">建议</span>
+              <p>
+                先别急着删示例文章。把配置改成自己的、把首页跑通，再清空
+                <code>src/content/blog/</code> 里的示例内容，这样出问题时更容易判断是配置还是内容的问题。
+              </p>
+            </div>
+
+            <nav class="doc-nav">
+              <a href="./index.html">
+                <span class="doc-nav__label">上一篇</span>
+                <span class="doc-nav__title">← 概览</span>
+              </a>
+              <a href="./configuration.html">
+                <span class="doc-nav__label">下一篇</span>
+                <span class="doc-nav__title">站点配置 →</span>
+              </a>
+            </nav>
+          </article>
+
+          <nav class="toc" data-toc aria-label="本页目录">
+            <p class="toc__label">本页内容</p>
+          </nav>
+        </div>
+
+        <footer class="doc-footer">
+          <div class="doc-footer__inner">
+            <span>博客模板 · 使用文档</span>
+            <span>Astro 7 · 零依赖静态站点</span>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <div class="backdrop" data-backdrop></div>
+    <script src="./assets/docs.js" defer></script>
+  </body>
+</html>

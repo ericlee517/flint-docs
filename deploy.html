@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>构建与部署 · 博客模板文档</title>
+    <meta name="description" content="构建产物结构、域名配置、RSS 与 sitemap、以及各家静态托管平台的部署步骤。" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/docs.css" />
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem('docs-theme');
+          if (stored === 'dark' || stored === 'light')
+            document.documentElement.dataset.theme = stored;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="./index.html">
+          <span class="brand__mark">B</span>
+          <span class="brand__text">博客模板<small>Astro 7</small></span>
+        </a>
+        <nav class="nav" aria-label="文档导航">
+          <p class="nav__group">开始</p>
+          <a href="./index.html">概览</a>
+          <a href="./quick-start.html">快速开始</a>
+          <p class="nav__group">使用</p>
+          <a href="./configuration.html">站点配置</a>
+          <a href="./writing.html">写作指南</a>
+          <p class="nav__group">定制</p>
+          <a href="./theme.html">主题与样式</a>
+          <a href="./deploy.html">构建与部署</a>
+          <p class="nav__group">其他</p>
+          <a href="./faq.html">常见问题</a>
+        </nav>
+        <div class="sidebar__foot">
+          基于 <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a> 构建<br />
+          文档可独立部署
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <button class="icon-btn menu-btn" data-menu aria-label="打开目录">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <span class="topbar__title">使用文档</span>
+          <div class="topbar__actions">
+            <button class="icon-btn theme-btn" data-theme-toggle aria-label="切换深浅色模式">
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="content-wrap">
+          <article class="content">
+            <p class="eyebrow">文档 / 定制</p>
+            <h1>构建与部署</h1>
+            <p class="lede">
+              构建产物是纯静态文件，没有服务端，也不需要 Node 运行环境。
+              把 <code>dist/</code> 上传到任意静态托管就能访问。
+            </p>
+
+            <h2>构建</h2>
+            <div class="code-block">
+              <pre><code>npm run build</code></pre>
+            </div>
+            <p>产物结构大致是这样：</p>
+            <div class="code-block">
+              <pre><code>dist/
+├─ index.html                  # 首页
+├─ 2/index.html                # 第 2 页（仅当启用了分页且文章够多）
+├─ blog/hello-world/index.html # 文章页
+├─ categories/index.html       # 分类总览
+├─ categories/tech/index.html  # 某个分类
+├─ 404.html
+├─ rss.xml
+├─ robots.txt                  # 构建时按域名生成
+├─ sitemap-index.xml
+├─ sitemap-0.xml
+└─ favicon.png</code></pre>
+            </div>
+            <p>
+              本地想先看一眼成品，用 <code>npm run preview</code>，它会以静态服务器方式托管
+              <code>dist/</code>，行为和线上一致。
+            </p>
+
+            <h2>域名只配一处</h2>
+            <div class="code-block">
+              <pre><code>// astro.config.mjs
+export default defineConfig({
+  site: 'https://your-domain.com',
+  trailingSlash: 'always',
+  integrations: [sitemap()],
+});</code></pre>
+            </div>
+            <p>这个 <code>site</code> 会被用来生成：</p>
+            <ul>
+              <li>每页的 <code>&lt;link rel="canonical"&gt;</code></li>
+              <li>RSS 里每条文章的绝对链接</li>
+              <li><code>sitemap-index.xml</code> 与 <code>sitemap-0.xml</code></li>
+              <li><code>robots.txt</code> 里的 Sitemap 行（由 <code>src/pages/robots.txt.ts</code> 动态生成）</li>
+              <li>文章结构化数据里的 <code>mainEntityOfPage</code></li>
+            </ul>
+            <div class="warn">
+              <span class="note__label">注意</span>
+              <p>
+                忘了改域名不会影响页面显示，但 RSS 订阅、sitemap 和分享卡片会指向别人的站点。
+                上线前务必确认这一行。
+              </p>
+            </div>
+
+            <h2>关于尾斜杠</h2>
+            <p>
+              模板设置了 <code>trailingSlash: 'always'</code>，所以分页页是 <code>/2/</code> 而不是
+              <code>/2</code>，和 <code>/blog/xxx/</code> 保持一致。
+            </p>
+            <p>
+              部署到静态托管时，<code>/2/</code> 对应的是 <code>dist/2/index.html</code>，
+              绝大多数平台会自动做目录索引，不用额外配置。只有自己配 Nginx 时需要确认
+              <code>index index.html;</code> 生效。
+            </p>
+
+            <h2>部署到静态托管</h2>
+            <p>所有平台的配置都只有三个值：</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>配置项</th>
+                  <th>值</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>构建命令</td>
+                  <td><code>npm run build</code></td>
+                </tr>
+                <tr>
+                  <td>输出目录</td>
+                  <td><code>dist</code></td>
+                </tr>
+                <tr>
+                  <td>Node 版本</td>
+                  <td><code>22.23.4</code> 或更高</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3>Vercel / Netlify / Cloudflare Pages</h3>
+            <p>
+              导入仓库后填上面三个值即可，框架预设选 Astro 也行。Node 版本一般可以在项目设置里指定，
+              也可以提交一个 <code>.node-version</code> 文件写 <code>24</code> 来固定。
+            </p>
+
+            <h3>GitHub Pages</h3>
+            <p>
+              用 Actions 构建后发布 <code>dist/</code>。注意仓库页面的路径是
+              <code>/&lt;用户名&gt;.github.io/&lt;仓库名&gt;/</code>，属于子路径部署，需要额外配置
+              <code>base</code>（见下一节）。如果绑定自定义域名走根路径，就不用管。
+            </p>
+
+            <h3>对象存储 / CDN</h3>
+            <p>
+              把 <code>dist/</code> 整个目录上传，开启静态网站托管，把 404 错误页指向
+              <code>404.html</code>。记得给 <code>index.html</code> 设置较短的缓存时间，
+              带哈希的静态资源可以设长缓存。
+            </p>
+
+            <h3>Nginx</h3>
+            <div class="code-block">
+              <pre><code>server {
+  listen 80;
+  server_name your-domain.com;
+  root /var/www/blog;
+  index index.html;
+
+  location / {
+    try_files $uri $uri/ =404;
+  }
+
+  error_page 404 /404.html;
+}</code></pre>
+            </div>
+
+            <h2>子路径部署</h2>
+            <p>
+              如果站点不在根路径（例如 <code>https://example.com/blog/</code>），需要改
+              <code>astro.config.mjs</code>：
+            </p>
+            <div class="code-block">
+              <pre><code>export default defineConfig({
+  site: 'https://example.com',
+  base: '/blog',
+  trailingSlash: 'always',
+});</code></pre>
+            </div>
+            <p>
+              但要注意：模板里的站内链接是写死的绝对路径（<code>/blog/xxx/</code>、
+              <code>/categories/</code>），<code>base</code> 不会自动改写它们。
+              子路径部署需要把这些链接改成带前缀的形式，工作量不小。
+              <strong>建议直接用独立域名或子域名</strong>（如 <code>blog.example.com</code>），省掉这一步。
+            </p>
+
+            <h2>部署文档站</h2>
+            <p>
+              你现在看的这套文档在 <code>docs/</code> 目录，是独立的静态站点，不参与博客构建：
+              纯 HTML + CSS + 一个 JS 文件，没有任何依赖。可以单独上传到另一个域名，
+              也可以和博客一起发布，比如放在 <code>/docs/</code> 子路径下。
+            </p>
+            <p>本地直接双击 <code>docs/index.html</code> 也能看，不需要起服务器。</p>
+
+            <h2>更新内容</h2>
+            <p>
+              写完新文章后重新 <code>npm run build</code> 并上传 <code>dist/</code> 即可。
+              如果用 Git 集成部署，推送代码就会自动触发构建。
+            </p>
+
+            <nav class="doc-nav">
+              <a href="./theme.html">
+                <span class="doc-nav__label">上一篇</span>
+                <span class="doc-nav__title">← 主题与样式</span>
+              </a>
+              <a href="./faq.html">
+                <span class="doc-nav__label">下一篇</span>
+                <span class="doc-nav__title">常见问题 →</span>
+              </a>
+            </nav>
+          </article>
+
+          <nav class="toc" data-toc aria-label="本页目录">
+            <p class="toc__label">本页内容</p>
+          </nav>
+        </div>
+
+        <footer class="doc-footer">
+          <div class="doc-footer__inner">
+            <span>博客模板 · 使用文档</span>
+            <span>Astro 7 · 零依赖静态站点</span>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <div class="backdrop" data-backdrop></div>
+    <script src="./assets/docs.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>常见问题 · 博客模板文档</title>
+    <meta name="description" content="Node 版本报错、分页、分类不显示、frontmatter 校验失败等常见问题的解决办法。" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/docs.css" />
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem('docs-theme');
+          if (stored === 'dark' || stored === 'light')
+            document.documentElement.dataset.theme = stored;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="./index.html">
+          <span class="brand__mark">B</span>
+          <span class="brand__text">博客模板<small>Astro 7</small></span>
+        </a>
+        <nav class="nav" aria-label="文档导航">
+          <p class="nav__group">开始</p>
+          <a href="./index.html">概览</a>
+          <a href="./quick-start.html">快速开始</a>
+          <p class="nav__group">使用</p>
+          <a href="./configuration.html">站点配置</a>
+          <a href="./writing.html">写作指南</a>
+          <p class="nav__group">定制</p>
+          <a href="./theme.html">主题与样式</a>
+          <a href="./deploy.html">构建与部署</a>
+          <p class="nav__group">其他</p>
+          <a href="./faq.html">常见问题</a>
+        </nav>
+        <div class="sidebar__foot">
+          基于 <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a> 构建<br />
+          文档可独立部署
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <button class="icon-btn menu-btn" data-menu aria-label="打开目录">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <span class="topbar__title">使用文档</span>
+          <div class="topbar__actions">
+            <button class="icon-btn theme-btn" data-theme-toggle aria-label="切换深浅色模式">
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="content-wrap">
+          <article class="content">
+            <p class="eyebrow">文档 / 其他</p>
+            <h1>常见问题</h1>
+            <p class="lede">按出现频率排列。每条都给出直接可用的改法，而不是只解释原理。</p>
+
+            <h2>启动与构建</h2>
+
+            <h3>报错「Node.js vX is not supported by Astro!」</h3>
+            <p>
+              Node 版本低于 Astro 7 的要求（<code>&gt;= 22.23.4</code>）。先确认当前版本：
+            </p>
+            <div class="code-block">
+              <pre><code>node -v</code></pre>
+            </div>
+            <p>
+              升级到 24 LTS 即可。用 nvm 的话 <code>nvm install 24 &amp;&amp; nvm use 24</code>；
+              直接装官方安装包也行。注意终端里可能有多份 Node，<code>which node</code> 能看到实际用的是哪一个。
+            </p>
+
+            <h3>改了配置，页面没变化</h3>
+            <p>
+              开发服务器通常会自动刷新。如果没反应，检查两点：改的是不是
+              <code>src/site.config.ts</code>（不是 <code>src/lib/site.ts</code>），以及终端里有没有报错。
+              必要时重启 <code>npm run dev</code>。
+            </p>
+
+            <h3>构建时提示 frontmatter 解析失败 / title 是 Required</h3>
+            <p>
+              两个常见原因。一是 frontmatter 真的缺字段——<code>title</code>、<code>pubDate</code>、
+              <code>category</code> 必填。二是文件用了 Windows 的 CRLF 换行，某些编辑器保存时
+              会在 <code>---</code> 前后带上不可见字符，导致解析器认不出 frontmatter 边界。
+            </p>
+            <p>把该文件的换行统一成 LF 即可。VS Code 右下角可以点 <code>CRLF</code> 切成 <code>LF</code> 再保存。</p>
+
+            <h2>内容与列表</h2>
+
+            <h3>首页文章太多，怎么分页？</h3>
+            <p>
+              把 <code>site.config.ts</code> 里的 <code>postsPerPage</code> 从 <code>0</code>
+              改成想要的篇数，比如 <code>8</code>：
+            </p>
+            <div class="code-block">
+              <pre><code>postsPerPage: 8,</code></pre>
+            </div>
+            <p>
+              重新构建后会生成 <code>/2/</code>、<code>/3/</code>，首页底部出现分页条。
+              想恢复成不限数量，改回 <code>0</code>。
+            </p>
+
+            <h3>分类页看不到我写的分类</h3>
+            <p>
+              分类是构建时扫描文章统计的，正常情况下写什么就出现什么。如果没出现，检查
+              frontmatter 里的字段名是不是 <code>category</code>（不是 <code>categories</code> 或
+              <code>tag</code>），以及这篇文章是不是 <code>draft: true</code>。
+            </p>
+
+            <h3>想改标题里的分隔符</h3>
+            <p>
+              内页标题目前是 <code>页面标题 - 站点名</code>。改
+              <code>src/layouts/BaseLayout.astro</code>：
+            </p>
+            <div class="code-block">
+              <pre><code>const fullTitle = pageTitle
+  ? `${pageTitle} - ${SITE.title}`   // 把这里的 - 换成 · 或 |
+  : title ?? `${SITE.title} - ${SITE.tagline}`;</code></pre>
+            </div>
+
+            <h3>想在列表里显示摘要</h3>
+            <p>
+              列表默认只有标题和日期。想加一行摘要，改
+              <code>src/components/PostList.astro</code>，在标题下面插入：
+            </p>
+            <div class="code-block">
+              <pre><code>{post.data.description &amp;&amp; (
+  &lt;p class="post-item__desc"&gt;{post.data.description}&lt;/p&gt;
+)}</code></pre>
+            </div>
+            <p>
+              再给 <code>.post-item__desc</code> 写点样式（字号小一号、颜色用
+              <code>var(--muted)</code>）即可。注意 <code>.post-item</code> 是横向排列的，
+              加了摘要可能需要把标题和日期包进一个容器里。
+            </p>
+
+            <h3>图片不显示</h3>
+            <p>
+              图片要放在 <code>public/</code> 下，用<strong>以斜杠开头</strong>的路径引用。
+              放在 <code>public/images/a.png</code>，正文里写 <code>![说明](/images/a.png)</code>。
+              写成 <code>./images/a.png</code> 或放到 <code>src/</code> 里都不会被复制到产物中。
+            </p>
+
+            <h2>扩展</h2>
+
+            <h3>怎么加一个「关于」页面？</h3>
+            <p>
+              新建 <code>src/pages/about.astro</code>，用布局包一层就行：
+            </p>
+            <div class="code-block">
+              <pre><code>---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+&lt;BaseLayout title="关于" pageTitle="关于"&gt;
+  &lt;h1 class="page-title"&gt;关于&lt;/h1&gt;
+  &lt;p class="page-intro"&gt;这里写自我介绍。&lt;/p&gt;
+&lt;/BaseLayout&gt;</code></pre>
+            </div>
+            <p>
+              然后在 <code>site.config.ts</code> 的 <code>nav</code> 里加一行
+              <code>{ label: '关于', href: '/about/' }</code>。
+            </p>
+
+            <h3>支持 MDX 吗？</h3>
+            <p>
+              支持，但需要装官方集成。内容目录的匹配规则已经包含 <code>.mdx</code>：
+            </p>
+            <div class="code-block">
+              <pre><code>npx astro add mdx</code></pre>
+            </div>
+            <p>装完就能在文章里写组件了。不需要 MDX 的话跳过这步即可。</p>
+
+            <h3>能加评论或访问统计吗？</h3>
+            <p>
+              模板本身不带，因为这两样都需要第三方服务。做法是在
+              <code>src/pages/blog/[...slug].astro</code> 的
+              <code>&lt;div class="prose"&gt;</code> 后面插入服务商给的脚本片段。
+              纯静态站点推荐基于 GitHub Issues 或轻量第三方评论的方案。
+            </p>
+
+            <h3>能换成彩色主题吗？</h3>
+            <p>
+              能。改 <code>src/styles/global.css</code> 顶部的变量即可，比如把
+              <code>--fg</code> 换成深蓝 <code>#1b3a6b</code>，标题、链接悬停、选中背景都会跟着变。
+              记得浅色和深色两套都改。
+            </p>
+
+            <h2>部署</h2>
+
+            <h3>部署后子页面 404</h3>
+            <p>
+              多数情况是托管平台没做目录索引，或者把站点放在了子路径下却没配
+              <code>base</code>。前者的特征是首页正常、<code>/blog/xxx/</code> 打不开；
+              后者是样式和链接全部错位。详见
+              <a href="./deploy.html">构建与部署</a>。
+            </p>
+
+            <h3>RSS 里没有新文章</h3>
+            <p>
+              RSS 是构建时生成的静态文件，写完文章要重新
+              <code>npm run build</code> 并重新部署才会更新。另外 <code>draft: true</code>
+              的文章不会进 RSS。
+            </p>
+
+            <nav class="doc-nav">
+              <a href="./deploy.html">
+                <span class="doc-nav__label">上一篇</span>
+                <span class="doc-nav__title">← 构建与部署</span>
+              </a>
+              <a href="./index.html">
+                <span class="doc-nav__label">回到</span>
+                <span class="doc-nav__title">概览 →</span>
+              </a>
+            </nav>
+          </article>
+
+          <nav class="toc" data-toc aria-label="本页目录">
+            <p class="toc__label">本页内容</p>
+          </nav>
+        </div>
+
+        <footer class="doc-footer">
+          <div class="doc-footer__inner">
+            <span>博客模板 · 使用文档</span>
+            <span>Astro 7 · 零依赖静态站点</span>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <div class="backdrop" data-backdrop></div>
+    <script src="./assets/docs.js" defer></script>
+  </body>
+</html>
